@@ -16,6 +16,9 @@ concurrency:
 jobs:
   # Has the AI key, but cannot write anything to GitHub
   review:
+    permissions:
+      contents: read
+      issues: read
     # Pull requests from forks don't get our secret, so skip them
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -36,11 +39,13 @@ jobs:
         id: review
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/ai-review/review.mjs
 
-  # Can comment on the pull request, but has no AI and no AI key
+  # Can write issues and comments, but has no AI and no AI key
   publish:
     needs: review
     if: needs.review.outputs.result != ''
@@ -48,6 +53,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      issues: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v6
@@ -57,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
-      - name: Comment on the pull request
+      - name: Create issues and comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

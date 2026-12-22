@@ -19,12 +19,13 @@
           },
           "file": { "type": "string" },
           "evidence": { "type": "string", "description": "1 to 3 consecutive lines copied exactly from the new file." },
+          "existing_issue": { "type": "integer", "description": "Number of the existing issue about the same problem, or 0 if it is new." },
           "problem": { "type": "string", "description": "What is wrong and how to trigger it." },
           "impact": { "type": "string", "description": "What the user or developer experiences." },
           "recommendation": { "type": "string", "description": "What to investigate or change. No full solution code." },
           "acceptance_criteria": { "type": "array", "items": { "type": "string" }, "description": "How to check that it is solved." }
         },
-        "required": ["title", "severity", "confidence", "category", "file", "evidence", "problem", "impact", "recommendation", "acceptance_criteria"]
+        "required": ["title", "severity", "confidence", "category", "file", "evidence", "existing_issue", "problem", "impact", "recommendation", "acceptance_criteria"]
       }
     }
   },
