@@ -1,13 +1,23 @@
 import client from './client'
 import { toCategory, toProduct } from './productsAdapter'
+export const PAGE_SIZE = 12
 
 function toList(data) {
   return { products: data.products.map(toProduct), total: data.total }
 }
 
-export async function getProducts({ limit = 12, skip = 0 } = {}) {
-  const res = await client.get('/products', { params: { limit, skip } })
-  return toList(res.data)
+// query is the part after "?" in our address, such as "category=laptops&page=2"
+export async function getProducts(query = '') {
+  const params = new URLSearchParams(query)
+  const category = params.get('category')
+  const page = Math.max(1, parseInt(params.get('page'), 10) || 1)
+
+  const path = category ? `/products/category/${encodeURIComponent(category)}` : '/products'
+  const res = await client.get(path, {
+    params: { limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE },
+  })
+
+  return { ...toList(res.data), page }
 }
 
 export async function getProductsByCategory(category, { limit = 12 } = {}) {

@@ -1,20 +1,25 @@
-import { getProducts } from '../api/productsService'
+import { useSearchParams } from 'react-router'
+import { getProducts, PAGE_SIZE } from '../api/productsService'
 import ProductCard from '../components/ProductCard'
 import { useFetch } from '../hooks/useFetch'
 import { Alert, Grid, Spinner } from '../ui'
 
 function Products() {
-  const { data, loading, error } = useFetch(getProducts)
+  const [searchParams] = useSearchParams()
+  const { data, loading, error } = useFetch(getProducts, searchParams.toString())
 
   if (loading) return <Spinner />
   if (error) return <Alert>We couldn’t load the products. Please try again.</Alert>
-  if (data.products.length === 0) return <Alert variant="info">No products yet.</Alert>
+  if (data.products.length === 0) return <Alert variant="info">No products found.</Alert>
+
+  const first = (data.page - 1) * PAGE_SIZE + 1
+  const last = first + data.products.length - 1
 
   return (
     <>
       <h1>All Products</h1>
       <p>
-        Showing 1-{data.products.length} of {data.total} results
+        Showing {first}-{last} of {data.total} results
       </p>
       <Grid>
         {data.products.map((product) => (
