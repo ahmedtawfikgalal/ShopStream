@@ -6,7 +6,7 @@ function QuantityStepper({ value, onChange, max }) {
     <div className={styles.stepper}>
       <button
         type="button"
-        aria-label="Decrease quantity"
+        
         disabled={value <= 1}
         onClick={() => onChange(value - 1)}
       >
