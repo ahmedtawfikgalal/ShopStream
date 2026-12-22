@@ -15,3 +15,5 @@ export const productExtras = {
   1: { badge: 'Best seller' },
   6: { badge: 'Pro choice' },
 }
+
+export const NEW_SINCE = '2026-06-01'

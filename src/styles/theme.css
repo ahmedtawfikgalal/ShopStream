@@ -25,6 +25,7 @@
 
   --color-footer: #d9e3f6;
   --color-primary-active: #4f46e5;
+  --color-danger-light: #ffdad6;
 }
 
 /* 2. Give our tokens to Bootstrap */
@@ -97,4 +98,10 @@
 --bs-btn-hover-color: var(--color-success-dark);
 --bs-btn-active-color: var(--color-success-dark);
 --bs-btn-disabled-color: var(--color-mint-text);
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
