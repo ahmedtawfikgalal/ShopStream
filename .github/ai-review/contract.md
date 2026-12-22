@@ -27,6 +27,13 @@ Independently review the submitted frontend code changes and identify potential 
 - Do not report what lint or build already catches, personal style or formatting.
 - An empty list is a good answer. Do not add findings to look useful.
 
+## How to review
+
+1. Go through the diff one change at a time. Do not skip small changes.
+2. For each change, compare the old and new behaviour. Try real values, such as the first page, an empty list or zero.
+3. Check the code that uses the changed code.
+4. If a change makes something wrong, it must be in `findings`. Mentioning it only in `summary` is not enough.
+
 ## Severity
 
 - `critical`: the app crashes or cannot be used, data is lost, or there is a security hole.
