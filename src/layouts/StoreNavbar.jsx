@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate, useSearchParams } from 'react-router'
 import { FiMenu, FiSearch, FiShoppingCart, FiUser } from 'react-icons/fi'
 import { SidePanel } from '../ui'
 import styles from './StoreNavbar.module.css'
@@ -10,17 +10,33 @@ const links = [
   { to: '/categories', label: 'Categories' },
 ]
 
-function SearchBox() {
+function SearchBox({ onSearch }) {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const query = searchParams.get('q') ?? ''
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const text = new FormData(event.currentTarget).get('q').trim()
+    navigate(text ? `/products?${new URLSearchParams({ q: text })}` : '/products')
+    onSearch?.()
+  }
+
   return (
-    <label className={styles.search}>
-      <FiSearch className={styles.searchIcon} aria-hidden="true" />
-      <input
-        type="search"
-        placeholder="Search products..."
-        className={styles.searchInput}
-        aria-label="Search products"
-      />
-    </label>
+    <form role="search" onSubmit={handleSubmit}>
+      <label className={styles.search}>
+        <FiSearch className={styles.searchIcon} aria-hidden="true" />
+        <input
+          key={query}
+          name="q"
+          type="search"
+          defaultValue={query}
+          placeholder="Search products..."
+          className={styles.searchInput}
+          aria-label="Search products"
+        />
+      </label>
+    </form>
   )
 }
 
@@ -86,7 +102,7 @@ function StoreNavbar() {
 
       <SidePanel show={menuOpen} onClose={closeMenu} title="ShopStream">
         <div className={styles.panel}>
-          <SearchBox />
+                    <SearchBox onSearch={closeMenu} />
           <NavLinks onClick={closeMenu} />
         </div>
       </SidePanel>
