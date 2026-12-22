@@ -1,4 +1,5 @@
-// Every product gets these
+import { FiActivity, FiGrid, FiHome, FiMonitor, FiShoppingBag, FiStar } from 'react-icons/fi'
+
 export const defaultExtras = {
   badge: null,
   colors: [],
@@ -23,4 +24,13 @@ export const homeCategories = [
   { title: 'Wearables', slug: 'mens-watches', image: '/images/home/wearables.jpg' },
   { title: 'Audio', slug: 'mobile-accessories', image: '/images/home/audio.jpg' },
   { title: 'Home Theater', slug: 'home-decoration', image: '/images/home/home-theater.jpg' },
+]
+
+export const popularCategories = [
+  { label: 'Electronics', to: '/products?category=smartphones', icon: FiMonitor },
+  { label: 'Fashion', to: '/products?category=womens-dresses', icon: FiShoppingBag },
+  { label: 'Home', to: '/products?category=home-decoration', icon: FiHome },
+  { label: 'Sports', to: '/products?category=sports-accessories', icon: FiActivity },
+  { label: 'Beauty', to: '/products?category=beauty', icon: FiStar },
+  { label: 'All Shop', to: '/products', icon: FiGrid },
 ]

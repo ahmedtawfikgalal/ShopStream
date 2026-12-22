@@ -9,12 +9,16 @@ function toList(data) {
 // query is the part after "?" in our address, such as "category=laptops&page=2"
 export async function getProducts(query = '') {
   const params = new URLSearchParams(query)
+    const q = params.get('q')?.trim()
   const category = params.get('category')
   const page = Math.max(1, parseInt(params.get('page'), 10) || 1)
 
-  const path = category ? `/products/category/${encodeURIComponent(category)}` : '/products'
+  let path = '/products'
+  if (q) path = '/products/search'
+  else if (category) path = `/products/category/${encodeURIComponent(category)}`
+
   const res = await client.get(path, {
-    params: { limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE },
+    params: { q: q || undefined, limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE },
   })
 
   return { ...toList(res.data), page }
