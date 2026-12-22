@@ -3,15 +3,21 @@ name: AI review
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  # You answer the AI on one of its issues, or close the issue yourself
+  issue_comment:
+    types: [created]
+  issues:
+    types: [closed]
 
 # Read-only by default. Only the publish job gets more
 permissions:
   contents: read
 
-# A new push cancels the old review, which saves free requests
+# A new push cancels the old review, which saves free requests.
+# A stranger's comment can't cancel anything
 concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ai-review-${{ github.event_name == 'pull_request' && 'pr' || 'issue' }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event.sender.login == github.repository_owner }}
 
 jobs:
   # Has the AI key, but cannot write anything to GitHub
@@ -19,12 +25,22 @@ jobs:
     permissions:
       contents: read
       issues: read
-    # Pull requests from forks don't get our secret, so skip them
-    if: github.event.pull_request.head.repo.full_name == github.repository
+      pull-requests: read
+    # Not for pull requests from forks. For issues: only the AI's issues, and only the owner
+    if: >-
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name != 'pull_request' &&
+      contains(github.event.issue.labels.*.name, 'ai-review') &&
+      github.event.sender.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
+      number: ${{ steps.pr.outputs.number }}
+      head: ${{ steps.pr.outputs.head }}
       result: ${{ steps.review.outputs.result }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       # We check out main, not the PR: the scripts come from trusted code
       - uses: actions/checkout@v6
@@ -35,14 +51,20 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
+      - name: Find the pull request
+        id: pr
+        # Skipped until the script exists on main
+        if: hashFiles('.github/ai-review/find-pr.mjs') != ''
+        run: node .github/ai-review/find-pr.mjs
       - name: Review the pull request
         id: review
+        if: steps.pr.outputs.number != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          BASE_SHA: ${{ steps.pr.outputs.base }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+          BEFORE_SHA: ${{ steps.pr.outputs.before }}
         run: node .github/ai-review/review.mjs
 
   # Can write issues and comments, but has no AI and no AI key
@@ -63,10 +85,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
-      - name: Create issues and comment
+      - name: Update the issues and the comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ needs.review.outputs.number }}
+          HEAD_SHA: ${{ needs.review.outputs.head }}
           RESULT: ${{ needs.review.outputs.result }}
         run: node .github/ai-review/publish.mjs

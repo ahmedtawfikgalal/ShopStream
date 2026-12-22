@@ -1,4 +1,4 @@
-// Turns findings into safe Markdown. Used by review.mjs and publish.mjs.
+// Turns the results into safe Markdown. Used by review.mjs and publish.mjs.
 export const oneSpace = (text) => String(text ?? '').replace(/\s+/g, ' ').trim()
 
 // The AI writes this text, so we make it safe before GitHub shows it:
@@ -16,8 +16,6 @@ export function safe(text) {
 const code = (text) => `\`${oneSpace(text).replaceAll('`', "'")}\``
 const place = (f) => (f.line ? `${f.file}:${f.line}` : f.file)
 
-const issueLink = (f) => (f.issue ? `#${f.issue}${f.issueState === 'closed' ? ' (closed)' : ''}` : '-')
-
 export function details(f) {
   return [
     `- **Confidence:** ${f.confidence}`,
@@ -32,23 +30,30 @@ export function details(f) {
   ].join('\n')
 }
 
-export function toMarkdown(result) {
-  if (result.status === 'failed') {
-    return `## AI review did not run\n\n${safe(result.error)}\n\nThis does not block the pull request. You can re-run the check later.`
+// Part 1 of the comment: every issue of this pull request and its status
+export function issuesMarkdown(issues) {
+  const open = issues.filter((issue) => issue.status === 'open').length
+  const lines = [`## AI review: ${open || 'no'} open issue${open === 1 ? '' : 's'}`]
+  if (issues.length) {
+    lines.push('', '| Severity | Issue | Status |', '| --- | --- | --- |')
+    for (const issue of issues) {
+      lines.push(`| **${issue.severity}** | #${issue.number} ${safe(issue.title)} | ${issue.status} |`)
+    }
   }
-  if (result.status === 'skipped') return '## AI review\n\nNo frontend files to review.'
+  return lines.join('\n')
+}
 
-  const { findings, dropped = [], summary, model, note } = result
-  const lines = [`## AI review: ${findings.length || 'no'} finding${findings.length === 1 ? '' : 's'}`, '', safe(summary)]
-  if (findings.length) {
-    lines.push('', '| Severity | Confidence | Finding | Where | Issue |', '| --- | --- | --- | --- | --- |')
-    for (const f of findings) {
-      lines.push(`| **${f.severity}** | ${f.confidence} | ${safe(f.title)} | ${code(place(f))} | ${issueLink(f)} |`)
-    }
-    // A finding with an issue has its details there
-    for (const f of findings.filter((item) => !item.issue)) {
-      lines.push('', `### [${f.severity.toUpperCase()}] ${safe(f.title)}`, '', details(f))
-    }
+// Part 2 of the comment: what the AI said in the last run
+export function runMarkdown(result) {
+  if (result.status === 'failed') {
+    return `### AI review did not run\n\n${safe(result.error)}\n\nThis does not block the pull request. You can re-run the check later.`
+  }
+  if (result.status === 'skipped') return 'No frontend files to review.'
+
+  const { findings, dropped, summary, model, note } = result
+  const lines = [safe(summary)]
+  for (const f of findings) {
+    lines.push('', `### [${f.severity.toUpperCase()}] ${safe(f.title)}`, '', details(f))
   }
   if (dropped.length) {
     lines.push('', '### Not counted', '', 'The script could not confirm these against the code, so have a quick look yourself:', '')
