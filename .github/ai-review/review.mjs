@@ -3,11 +3,14 @@
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { setTimeout as wait } from 'node:timers/promises'
 import { oneSpace, toMarkdown } from './format.mjs'
 import { findOurIssues } from './github.mjs'
 
-// The second model is used only when the first one fails.
-const MODELS = ['gemini-helium', 'gemini-3.5-flash-lite']
+// Best model first. The next one is used only when the one before it fails.
+const MODELS = ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
+const BUSY = 503
+const WAIT_MS = 20_000
 const PATHS = ['src', 'index.html', 'package.json', 'vite.config.js', 'eslint.config.js']
 const TEXT_FILE = /\.(jsx?|css|html|json|md)$/
 const MAX_CHARS = 600_000 // about 150K tokens, under the free limit of 250K per minute
@@ -62,6 +65,8 @@ async function ask(model, prompt) {
         systemInstruction: { parts: [{ text: readHere('contract.md') }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
+          // Flash-Lite almost doesn't think by default, and then it misses bugs
+          thinkingConfig: { thinkingLevel: 'high' },
           responseFormat: {
             text: { mimeType: 'APPLICATION_JSON', schema: JSON.parse(readHere('schema.json')) },
           },
@@ -69,7 +74,10 @@ async function ask(model, prompt) {
       }),
     },
   )
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${oneSpace(await res.text()).slice(0, 300)}`)
+  if (!res.ok) {
+    const error = new Error(`HTTP ${res.status} ${oneSpace(await res.text()).slice(0, 300)}`)
+    throw Object.assign(error, { status: res.status })
+  }
 
   const data = await res.json()
   const parts = data.candidates?.[0]?.content?.parts ?? []
@@ -82,14 +90,22 @@ async function ask(model, prompt) {
 async function askGemini(prompt) {
   const failed = []
   for (const model of MODELS) {
-    try {
-      return { ...(await ask(model, prompt)), model, note: failed.join(', ') }
-    } catch (error) {
-      console.log(`${model} failed: ${clean(error.message)}`)
-      failed.push(`${model} failed: ${oneSpace(error.message).slice(0, 80)}`)
+    // A busy model gets one more try after a short wait
+    for (const lastTry of [false, true]) {
+      try {
+        return { ...(await ask(model, prompt)), model, note: failed.join(', ') }
+      } catch (error) {
+        console.log(`${model} failed: ${clean(error.message)}`)
+        if (error.status === BUSY && !lastTry) {
+          await wait(WAIT_MS)
+          continue
+        }
+        failed.push(`${model} failed: ${error.status ? `HTTP ${error.status}` : oneSpace(error.message).slice(0, 80)}`)
+        break
+      }
     }
   }
-  throw new Error('No model gave a usable answer')
+  throw new Error(`No model gave a usable answer. ${failed.join(', ')}`)
 }
 
 // 4. Don't trust the AI: the file must be in this PR and the evidence must be in the file
@@ -99,7 +115,7 @@ function check(finding, { changed, files }) {
     return 'unknown severity or confidence'
   }
   if (!changed.includes(finding.file)) return 'the file is not changed in this PR'
-  const evidence = oneSpace(finding.evidence ?? '')
+  const evidence = oneSpace(finding.evidence)
   if (evidence.length < 5) return 'no evidence'
   if (!oneSpace(files.get(finding.file)).includes(evidence)) return 'the evidence is not in the file'
   return null
@@ -121,13 +137,16 @@ function findLine(finding, files) {
 function keepValid(review, code) {
   const { severities } = allowedValues()
   const findings = []
-  for (const finding of review.findings) {
+  const dropped = []
+  for (const raw of review.findings) {
+    // The AI sometimes copies the "+" of the diff
+    const finding = { ...raw, evidence: String(raw.evidence ?? '').replace(/^\+/gm, '') }
     const reason = check(finding, code)
-    if (reason) console.log(`Dropped: ${clean(finding.title)} (${reason})`)
+    if (reason) dropped.push(`${oneSpace(finding.title)} (${reason})`)
     else findings.push({ ...finding, line: findLine(finding, code.files) })
   }
   findings.sort((a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity))
-  return { status: 'done', model: review.model, note: review.note, summary: review.summary, findings }
+  return { status: 'done', model: review.model, note: review.note, summary: review.summary, findings, dropped }
 }
 
 // "::" starts a command in the Actions log, so text we don't control must not contain it
