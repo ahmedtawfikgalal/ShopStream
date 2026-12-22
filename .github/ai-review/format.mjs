@@ -31,9 +31,12 @@ export function details(f) {
 }
 
 // Part 1 of the comment: every issue of this pull request and its status
-export function issuesMarkdown(issues) {
+export function issuesMarkdown(issues, blockers) {
   const open = issues.filter((issue) => issue.status === 'open').length
   const lines = [`## AI review: ${open || 'no'} open issue${open === 1 ? '' : 's'}`]
+  if (blockers.length) {
+    lines.push('', `**Merge blocked** by ${blockers.map((issue) => `#${issue.number}`).join(', ')}`)
+  }
   if (issues.length) {
     lines.push('', '| Severity | Issue | Status |', '| --- | --- | --- |')
     for (const issue of issues) {
