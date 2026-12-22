@@ -1,8 +1,9 @@
-// Reads a pull request, asks Gemini to review it and prints the findings.
+// Reads a pull request, asks Gemini to review it and hands the checked findings to publish.mjs.
 // It only reads. It never runs the code of the pull request.
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { oneSpace, toMarkdown } from './format.mjs'
 
 // The second model is used only when the first one fails.
 const MODELS = ['gemini-helium', 'gemini-3.5-flash-lite']
@@ -10,12 +11,11 @@ const PATHS = ['src', 'index.html', 'package.json', 'vite.config.js', 'eslint.co
 const TEXT_FILE = /\.(jsx?|css|html|json|md)$/
 const MAX_CHARS = 600_000 // about 150K tokens, under the free limit of 250K per minute
 
-const { BASE_SHA, HEAD_SHA, GEMINI_API_KEY, GITHUB_STEP_SUMMARY } = process.env
+const { BASE_SHA, HEAD_SHA, GEMINI_API_KEY, GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env
 
 const git = (...args) =>
   execFileSync('git', args, { encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 })
 const readHere = (name) => readFileSync(new URL(name, import.meta.url), 'utf8')
-const oneSpace = (text) => text.replace(/\s+/g, ' ').trim()
 
 // 1. Collect the diff and the new version of the code
 function collectCode() {
@@ -113,54 +113,42 @@ function findLine(finding, files) {
   return index === -1 ? null : index + 1
 }
 
-// 5. Report
-// "::" starts a command in the Actions log, so text we don't control must not contain it
-const clean = (text) => String(text).replaceAll('::', ': :')
-
-function print(text) {
-  console.log(clean(text))
-  if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${text}\n`)
-}
-
-function report(review, code) {
+// 5. Keep only the findings that pass our checks, the most severe first
+function keepValid(review, code) {
   const { severities } = allowedValues()
-  const kept = []
-  const dropped = []
+  const findings = []
   for (const finding of review.findings) {
     const reason = check(finding, code)
-    if (reason) dropped.push(`${finding.title} (${reason})`)
-    else kept.push(finding)
+    if (reason) console.log(`Dropped: ${clean(finding.title)} (${reason})`)
+    else findings.push({ ...finding, line: findLine(finding, code.files) })
   }
-  kept.sort((a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity))
-
-  print(`## AI review: ${kept.length} finding(s)\n\nModel: ${review.model}\n\n${review.summary}`)
-  for (const f of kept) {
-    const line = findLine(f, code.files)
-    print(
-      [
-        `\n### [${f.severity.toUpperCase()}] ${f.title}\n`,
-        `- **Confidence:** ${f.confidence}`,
-        `- **Category:** ${f.category}`,
-        `- **Where:** \`${f.file}${line ? `:${line}` : ''}\``,
-        `- **Evidence:** \`${oneSpace(f.evidence).replaceAll('`', "'")}\``,
-        `- **Problem:** ${f.problem}`,
-        `- **Impact:** ${f.impact}`,
-        `- **Recommendation:** ${f.recommendation}`,
-        `- **Solved when:** ${(f.acceptance_criteria ?? []).join('; ')}`,
-      ].join('\n'),
-    )
-  }
-  if (dropped.length) print(`\n### Dropped by our checks\n\n- ${dropped.join('\n- ')}`)
+  findings.sort((a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity))
+  return { status: 'done', model: review.model, summary: review.summary, findings }
 }
 
-try {
+// "::" starts a command in the Actions log, so text we don't control must not contain it
+function clean(text) {
+  return String(text).replaceAll('::', ': :')
+}
+
+async function review() {
   if (!GEMINI_API_KEY) throw new Error('The GEMINI_API_KEY secret is missing')
   const code = collectCode()
+  if (code.changed.length === 0) return { status: 'skipped' }
   const prompt = buildPrompt(code)
-  if (code.changed.length === 0) print('## AI review: no frontend files to review')
-  else if (prompt.length > MAX_CHARS) throw new Error('The code is too big for one free request')
-  else report(await askGemini(prompt), code)
+  if (prompt.length > MAX_CHARS) throw new Error('The code is too big for one free request')
+  return keepValid(await askGemini(prompt), code)
+}
+
+let result
+try {
+  result = await review()
 } catch (error) {
   // An AI problem must not block the pull request, so we warn and still pass
-  console.log(`::warning title=AI review did not run::${clean(oneSpace(error.message))}`)
+  result = { status: 'failed', error: oneSpace(error.message) }
+  console.log(`::warning title=AI review did not run::${clean(result.error)}`)
 }
+
+console.log(clean(toMarkdown(result)))
+if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${toMarkdown(result)}\n`)
+if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `result=${JSON.stringify(result)}\n`)
