@@ -1,0 +1,10 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-muted);
+}
+
+.field span {
+  flex-shrink: 0;
+}

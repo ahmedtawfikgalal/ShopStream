@@ -43,3 +43,10 @@ badge: extras.badge ?? (isNew ? 'New' : null),
 export function toCategory(c) {
   return { slug: c.slug, name: c.name }
 }
+
+// Our sort names -> the API's field names
+export const apiSorts = {
+  newest: { sortBy: 'meta.createdAt', order: 'desc' },
+  rating: { sortBy: 'rating', order: 'desc' },
+  title: { sortBy: 'title', order: 'asc' },
+}
