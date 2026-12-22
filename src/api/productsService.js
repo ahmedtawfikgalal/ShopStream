@@ -14,7 +14,7 @@ export async function getProducts(query = '') {
 
   const path = category ? `/products/category/${encodeURIComponent(category)}` : '/products'
   const res = await client.get(path, {
-    params: { limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE },
+    params: { limit: PAGE_SIZE, skip: page * PAGE_SIZE },
   })
 
   return { ...toList(res.data), page }
