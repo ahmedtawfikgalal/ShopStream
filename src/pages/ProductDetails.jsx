@@ -1,5 +1,8 @@
+import { useParams } from 'react-router'
+
 function ProductDetails() {
-  return <h1>ProductDetails</h1>
+  const { id } = useParams()
+  return <h1>Product {id}</h1>
 }
 
 export default ProductDetails
