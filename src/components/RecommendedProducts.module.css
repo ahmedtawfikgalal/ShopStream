@@ -1,0 +1,27 @@
+.section {
+  margin: 64px 0;
+}
+
+.heading {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.heading p {
+  color: var(--color-text-muted);
+}
+
+.heading a {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}

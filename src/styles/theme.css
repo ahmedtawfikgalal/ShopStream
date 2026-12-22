@@ -105,3 +105,8 @@ h1 {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+
+.nav-underline {
+  --bs-nav-link-color: var(--color-text-muted);
+  --bs-nav-underline-link-active-color: var(--color-primary);
+}

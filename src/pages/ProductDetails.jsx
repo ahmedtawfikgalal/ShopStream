@@ -6,6 +6,8 @@ import ProductInfo from '../components/ProductInfo'
 import { useFetch } from '../hooks/useFetch'
 import { Alert, Spinner } from '../ui'
 import styles from './ProductDetails.module.css'
+import ProductTabs from '../components/ProductTabs'
+import RecommendedProducts from '../components/RecommendedProducts'
 
 function ProductDetails() {
   const { id } = useParams()
@@ -35,6 +37,8 @@ function ProductDetails() {
         <ProductGallery images={product.images} title={product.title} />
         <ProductInfo product={product} />
       </div>
+      <ProductTabs product={product} />
+<RecommendedProducts category={product.category} currentId={product.id} />
     </>
   )
 }
