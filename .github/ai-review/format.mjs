@@ -38,7 +38,7 @@ export function toMarkdown(result) {
   }
   if (result.status === 'skipped') return '## AI review\n\nNo frontend files to review.'
 
-  const { findings, summary, model, note } = result
+  const { findings, dropped = [], summary, model, note } = result
   const lines = [`## AI review: ${findings.length || 'no'} finding${findings.length === 1 ? '' : 's'}`, '', safe(summary)]
   if (findings.length) {
     lines.push('', '| Severity | Confidence | Finding | Where | Issue |', '| --- | --- | --- | --- | --- |')
@@ -49,6 +49,13 @@ export function toMarkdown(result) {
     for (const f of findings.filter((item) => !item.issue)) {
       lines.push('', `### [${f.severity.toUpperCase()}] ${safe(f.title)}`, '', details(f))
     }
+  }
+  if (dropped.length) {
+    lines.push('', '### Not counted', '', 'The script could not confirm these against the code, so have a quick look yourself:', '')
+    for (const item of dropped) lines.push(`- ${safe(item)}`)
+  }
+  if (model.includes('lite')) {
+    lines.push('', '> **Small backup model used.** It can miss bugs. Re-run the check later for a stronger review.')
   }
   lines.push('', `<sub>Model: ${model}${note ? ` (${safe(note)})` : ''}. The AI can be wrong: check each finding yourself.</sub>`)
   return lines.join('\n')
