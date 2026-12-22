@@ -1,0 +1,49 @@
+.pagination,
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pagination {
+  margin: 48px 0 24px;
+}
+
+.arrow,
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--color-text);
+}
+
+.arrow {
+  border-color: var(--color-border);
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+}
+
+.number:hover {
+  background: var(--color-panel);
+}
+
+.number.active {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.dots {
+  width: 16px;
+  text-align: center;
+  color: var(--color-text-muted);
+}

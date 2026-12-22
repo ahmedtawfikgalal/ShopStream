@@ -2,12 +2,18 @@ import { useSearchParams } from 'react-router'
 import { getProducts, PAGE_SIZE } from '../api/productsService'
 import ProductCard from '../components/ProductCard'
 import { useFetch } from '../hooks/useFetch'
-import { Alert, Grid, Spinner } from '../ui'
+import { Alert, Grid, Pagination, Spinner } from '../ui'
 
 function Products() {
-  const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
   const { data, loading, error } = useFetch(getProducts, searchParams.toString())
 
+
+    function goToPage(page) {
+    const next = new URLSearchParams(searchParams)
+    next.set('page', page)
+    setSearchParams(next)
+  }
   if (loading) return <Spinner />
   if (error) return <Alert>We couldn’t load the products. Please try again.</Alert>
   if (data.products.length === 0) return <Alert variant="info">No products found.</Alert>
@@ -26,6 +32,11 @@ function Products() {
           <ProductCard key={product.id} product={product} />
         ))}
       </Grid>
+            <Pagination
+        page={data.page}
+        totalPages={Math.ceil(data.total / PAGE_SIZE)}
+        onChange={goToPage}
+      />
     </>
   )
 }
