@@ -15,3 +15,32 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+
+.sidebar {
+  display: none;
+}
+
+.filtersButton {
+  margin-bottom: 16px;
+}
+
+.showResults {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (min-width: 992px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .sidebar {
+    display: block;
+  }
+
+  .filtersButton {
+    display: none;
+  }
+}
