@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One or two sentences about the change and its quality."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "description": "Short and specific, under 80 characters." },
+          "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+          "confidence": { "type": "string", "enum": ["high", "low"] },
+          "category": {
+            "type": "string",
+            "enum": ["react", "javascript", "state", "performance", "accessibility", "security", "maintainability", "functional-bug", "html", "css"]
+          },
+          "file": { "type": "string" },
+          "evidence": { "type": "string", "description": "1 to 3 consecutive lines copied exactly from the new file." },
+          "problem": { "type": "string", "description": "What is wrong and how to trigger it." },
+          "impact": { "type": "string", "description": "What the user or developer experiences." },
+          "recommendation": { "type": "string", "description": "What to investigate or change. No full solution code." },
+          "acceptance_criteria": { "type": "array", "items": { "type": "string" }, "description": "How to check that it is solved." }
+        },
+        "required": ["title", "severity", "confidence", "category", "file", "evidence", "problem", "impact", "recommendation", "acceptance_criteria"]
+      }
+    }
+  },
+  "required": ["summary", "findings"]
+}
