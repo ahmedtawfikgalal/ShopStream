@@ -8,3 +8,16 @@
 .field span {
   flex-shrink: 0;
 }
+
+.stacked {
+  display: block;
+}
+
+.stacked span {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}

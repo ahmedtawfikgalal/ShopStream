@@ -1,0 +1,41 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.title {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.filters input {
+  accent-color: var(--color-primary);
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+}
+
+.price input {
+  display: block;
+  width: 100%;
+}
+
+.priceText {
+  display: block;
+  margin-top: 8px;
+}

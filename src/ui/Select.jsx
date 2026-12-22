@@ -1,9 +1,9 @@
 import BsSelect from 'react-bootstrap/FormSelect'
 import styles from './Select.module.css'
 
-function Select({ label, value, onChange, options }) {
+function Select({ label, value, onChange, options, stacked = false }) {
   return (
-    <label className={styles.field}>
+        <label className={stacked ? styles.stacked : styles.field}>
       <span>{label}</span>
       <BsSelect value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (

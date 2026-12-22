@@ -50,3 +50,6 @@ export const apiSorts = {
   rating: { sortBy: 'rating', order: 'desc' },
   title: { sortBy: 'title', order: 'asc' },
 }
+
+// The only API fields that getBrands needs
+export const brandFields = 'brand,category'

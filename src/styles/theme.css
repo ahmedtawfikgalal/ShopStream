@@ -121,3 +121,12 @@ h1 {
   --bs-btn-active-bg: var(--color-primary-dark);
   --bs-btn-active-border-color: var(--color-primary-dark);
 }
+
+.btn-soft {
+  --bs-btn-color: var(--color-text);
+  --bs-btn-bg: var(--color-footer);
+  --bs-btn-hover-color: var(--color-text);
+  --bs-btn-hover-bg: var(--color-border);
+  --bs-btn-active-color: var(--color-text);
+  --bs-btn-active-bg: var(--color-border);
+}

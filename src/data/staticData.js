@@ -27,10 +27,39 @@ export const homeCategories = [
 ]
 
 export const popularCategories = [
-  { label: 'Electronics', to: '/products?category=smartphones', icon: FiMonitor },
-  { label: 'Fashion', to: '/products?category=womens-dresses', icon: FiShoppingBag },
-  { label: 'Home', to: '/products?category=home-decoration', icon: FiHome },
-  { label: 'Sports', to: '/products?category=sports-accessories', icon: FiActivity },
-  { label: 'Beauty', to: '/products?category=beauty', icon: FiStar },
+  { label: 'Electronics', to: '/products?category=electronics', icon: FiMonitor },
+  { label: 'Fashion', to: '/products?category=fashion', icon: FiShoppingBag },
+  { label: 'Home', to: '/products?category=home-living', icon: FiHome },
+  { label: 'Sports', to: '/products?category=sports-vehicles', icon: FiActivity },
+  { label: 'Beauty', to: '/products?category=beauty-care', icon: FiStar },
   { label: 'All Shop', to: '/products', icon: FiGrid },
+]
+
+// Big shop categories -> small API categories
+export const categoryGroups = [
+  {
+    value: 'electronics',
+    label: 'Electronics',
+    slugs: ['laptops', 'smartphones', 'tablets', 'mobile-accessories'],
+  },
+  {
+    value: 'fashion',
+    label: 'Fashion',
+    slugs: [
+      'mens-shirts', 'mens-shoes', 'mens-watches', 'sunglasses', 'tops', 'womens-bags',
+      'womens-dresses', 'womens-jewellery', 'womens-shoes', 'womens-watches',
+    ],
+  },
+  {
+    value: 'home-living',
+    label: 'Home & Living',
+    slugs: ['furniture', 'home-decoration', 'kitchen-accessories'],
+  },
+  { value: 'beauty-care', label: 'Beauty', slugs: ['beauty', 'fragrances', 'skin-care'] },
+  {
+    value: 'sports-vehicles',
+    label: 'Sports & Vehicles',
+    slugs: ['sports-accessories', 'motorcycle', 'vehicle'],
+  },
+  { value: 'groceries', label: 'Groceries', slugs: ['groceries'] },
 ]
