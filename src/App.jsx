@@ -1,6 +1,10 @@
 import Button from 'react-bootstrap/Button'
 
+
+//console.log(import.meta.env.VITE_API_URL)
+
 function App() {
+
   return (
     <main className="p-4">
       <h1>ShopStream</h1>

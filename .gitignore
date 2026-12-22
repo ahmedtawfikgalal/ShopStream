@@ -25,3 +25,6 @@ dist-ssr
 
 # Windows/WSL download tags
 *:Zone.Identifier
+
+# Local environment
+.env

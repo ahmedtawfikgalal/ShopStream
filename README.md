@@ -14,6 +14,7 @@ E-commerce store and admin panel, built with React, React Router and React Boots
 git clone https://github.com/ahmedtawfikgalal/ShopStream.git
 cd ShopStream
 npm install
+cp .env.example .env
 npm run dev
 ```
 
