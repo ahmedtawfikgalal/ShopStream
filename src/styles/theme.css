@@ -110,3 +110,14 @@ h1 {
   --bs-nav-link-color: var(--color-text-muted);
   --bs-nav-underline-link-active-color: var(--color-primary);
 }
+
+.btn-outline {
+  --bs-btn-color: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: white;
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-active-color: white;
+  --bs-btn-active-bg: var(--color-primary-dark);
+  --bs-btn-active-border-color: var(--color-primary-dark);
+}
