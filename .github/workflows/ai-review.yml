@@ -4,7 +4,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
-# Read-only: this job cannot push code, comment or create issues
+# Read-only by default. Only the publish job gets more
 permissions:
   contents: read
 
@@ -14,26 +14,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Has the AI key, but cannot write anything to GitHub
   review:
     # Pull requests from forks don't get our secret, so skip them
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      result: ${{ steps.review.outputs.result }}
     steps:
-      # We check out main, not the PR: the reviewer script comes from trusted code
+      # We check out main, not the PR: the scripts come from trusted code
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
       - name: Review the pull request
-        # Skipped until the script exists on main
-        if: hashFiles('.github/ai-review/review.mjs') != ''
+        id: review
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/ai-review/review.mjs
+
+  # Can comment on the pull request, but has no AI and no AI key
+  publish:
+    needs: review
+    if: needs.review.outputs.result != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - name: Comment on the pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ needs.review.outputs.result }}
+        run: node .github/ai-review/publish.mjs
