@@ -16,6 +16,8 @@ export function safe(text) {
 const code = (text) => `\`${oneSpace(text).replaceAll('`', "'")}\``
 const place = (f) => (f.line ? `${f.file}:${f.line}` : f.file)
 
+const issueLink = (f) => (f.issue ? `#${f.issue}${f.issueState === 'closed' ? ' (closed)' : ''}` : '-')
+
 export function details(f) {
   return [
     `- **Confidence:** ${f.confidence}`,
@@ -36,17 +38,18 @@ export function toMarkdown(result) {
   }
   if (result.status === 'skipped') return '## AI review\n\nNo frontend files to review.'
 
-  const { findings, summary, model } = result
+  const { findings, summary, model, note } = result
   const lines = [`## AI review: ${findings.length || 'no'} finding${findings.length === 1 ? '' : 's'}`, '', safe(summary)]
   if (findings.length) {
-    lines.push('', '| Severity | Confidence | Finding | Where |', '| --- | --- | --- | --- |')
+    lines.push('', '| Severity | Confidence | Finding | Where | Issue |', '| --- | --- | --- | --- | --- |')
     for (const f of findings) {
-      lines.push(`| **${f.severity}** | ${f.confidence} | ${safe(f.title)} | ${code(place(f))} |`)
+      lines.push(`| **${f.severity}** | ${f.confidence} | ${safe(f.title)} | ${code(place(f))} | ${issueLink(f)} |`)
     }
-    for (const f of findings) {
+    // A finding with an issue has its details there
+    for (const f of findings.filter((item) => !item.issue)) {
       lines.push('', `### [${f.severity.toUpperCase()}] ${safe(f.title)}`, '', details(f))
     }
   }
-  lines.push('', `<sub>Model: ${model}. The AI can be wrong: check each finding yourself.</sub>`)
+  lines.push('', `<sub>Model: ${model}${note ? ` (${safe(note)})` : ''}. The AI can be wrong: check each finding yourself.</sub>`)
   return lines.join('\n')
 }
