@@ -1,8 +1,11 @@
-import { defaultExtras, productExtras } from '../data/staticData'
+import { defaultExtras, productExtras, NEW_SINCE } from '../data/staticData'
 
 export function toProduct(p) {
   const discount = Math.round(p.discountPercentage ?? 0)
   const salePrice = Number((p.price * (1 - discount / 100)).toFixed(2))
+
+  const extras = { ...defaultExtras, ...productExtras[p.id] }
+const isNew = p.meta?.createdAt >= NEW_SINCE
 
   return {
     id: p.id,
@@ -32,6 +35,8 @@ export function toProduct(p) {
     })),
     ...defaultExtras,
     ...productExtras[p.id],
+    ...extras,
+badge: extras.badge ?? (isNew ? 'New' : null),
   }
 }
 
