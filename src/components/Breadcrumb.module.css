@@ -1,0 +1,26 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 24px 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.list li {
+  text-transform: capitalize;
+}
+
+.list li + li::before {
+  margin: 0 8px;
+  content: '›';
+}
+
+.list a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.list li:last-child {
+  font-weight: 600;
+}
