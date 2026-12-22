@@ -5,6 +5,20 @@
       "type": "string",
       "description": "One or two sentences about the change and its quality."
     },
+    "verdicts": {
+      "type": "array",
+      "description": "One verdict for every existing issue with needs_verdict true.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "issue": { "type": "integer" },
+          "status": { "type": "string", "enum": ["fixed", "still_there", "not_an_issue"] },
+          "evidence": { "type": "string", "description": "1 to 3 consecutive lines copied exactly from the current code." },
+          "reason": { "type": "string", "description": "One or two sentences for the owner." }
+        },
+        "required": ["issue", "status", "evidence", "reason"]
+      }
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -29,5 +43,5 @@
       }
     }
   },
-  "required": ["summary", "findings"]
+  "required": ["summary", "verdicts", "findings"]
 }
