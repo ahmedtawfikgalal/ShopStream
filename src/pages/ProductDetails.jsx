@@ -1,13 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { getProduct } from '../api/productsService'
 import Breadcrumb from '../components/Breadcrumb'
+import CategoryProducts from '../components/CategoryProducts'
 import ProductGallery from '../components/ProductGallery'
 import ProductInfo from '../components/ProductInfo'
+import ProductTabs from '../components/ProductTabs'
 import { useFetch } from '../hooks/useFetch'
 import { Alert, Spinner } from '../ui'
 import styles from './ProductDetails.module.css'
-import ProductTabs from '../components/ProductTabs'
-import RecommendedProducts from '../components/RecommendedProducts'
 
 function ProductDetails() {
   const { id } = useParams()
@@ -38,7 +38,12 @@ function ProductDetails() {
         <ProductInfo product={product} />
       </div>
       <ProductTabs product={product} />
-<RecommendedProducts category={product.category} currentId={product.id} />
+      <CategoryProducts
+        title="Complete Your Setup"
+        text="Recommended products based on your interest."
+        category={product.category}
+        excludeId={product.id}
+      />
     </>
   )
 }

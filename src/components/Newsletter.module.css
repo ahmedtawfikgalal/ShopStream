@@ -1,0 +1,50 @@
+.box {
+  padding: 48px 24px 24px;
+  margin: 64px 0;
+  color: white;
+  background: var(--color-primary);
+  border-radius: 24px;
+}
+
+.box h2 {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.box p {
+  max-width: 640px;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0 16px;
+}
+
+.form input {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 380px;
+  min-height: 48px;
+  padding: 0 16px;
+  color: white;
+  background: var(--color-primary-active);
+  border: 0;
+  border-radius: var(--radius-button);
+}
+
+.form input::placeholder {
+  color: white;
+  opacity: 0.8;
+}
+
+@media (min-width: 768px) {
+  .box {
+    padding: 64px 64px 32px;
+  }
+
+  .box h2 {
+    font-size: 48px;
+  }
+}

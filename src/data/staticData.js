@@ -17,3 +17,10 @@ export const productExtras = {
 }
 
 export const NEW_SINCE = '2026-06-01'
+
+export const homeCategories = [
+  { title: 'Computing', text: 'Work and play without limits.', slug: 'laptops', image: '/images/home/computing.jpg' },
+  { title: 'Wearables', slug: 'mens-watches', image: '/images/home/wearables.jpg' },
+  { title: 'Audio', slug: 'mobile-accessories', image: '/images/home/audio.jpg' },
+  { title: 'Home Theater', slug: 'home-decoration', image: '/images/home/home-theater.jpg' },
+]

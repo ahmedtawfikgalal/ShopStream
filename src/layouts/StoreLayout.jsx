@@ -1,12 +1,13 @@
 import { Outlet } from 'react-router'
-import StoreNavbar from './StoreNavbar'
 import StoreFooter from './StoreFooter'
+import StoreNavbar from './StoreNavbar'
+import styles from './StoreLayout.module.css'
 
 function StoreLayout() {
   return (
     <>
       <StoreNavbar />
-      <main className="container py-4">
+      <main className={styles.main}>
         <Outlet />
       </main>
       <StoreFooter />
