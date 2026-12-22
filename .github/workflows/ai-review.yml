@@ -67,7 +67,7 @@ jobs:
           BEFORE_SHA: ${{ steps.pr.outputs.before }}
         run: node .github/ai-review/review.mjs
 
-  # Can write issues and comments, but has no AI and no AI key
+  # Can write issues, comments and the "AI gate" status, but has no AI and no AI key
   publish:
     needs: review
     if: needs.review.outputs.result != ''
@@ -77,6 +77,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+      statuses: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -85,7 +86,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
-      - name: Update the issues and the comment
+      - name: Update the issues, the comment and the gate
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ needs.review.outputs.number }}

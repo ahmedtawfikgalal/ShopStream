@@ -67,6 +67,7 @@ const forPrompt = ({ number, title, file, category, evidence, outcome, talk }) =
   category,
   evidence,
   needs_verdict: !outcome,
+  outcome,
   comments: talk.slice(-6).map((c) => ({ by: c.by, text: c.text.slice(0, 2000) })),
 })
 
