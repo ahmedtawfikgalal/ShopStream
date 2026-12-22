@@ -1,0 +1,5 @@
+.stars {
+  display: inline-flex;
+  font-size: 20px;
+  color: var(--color-success);
+}

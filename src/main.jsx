@@ -7,10 +7,12 @@ import "@fontsource/inter/700.css";
 import "./styles/theme.css";
 import App from "./App.jsx";
 import { BrowserRouter } from "react-router";
+import ScrollToTop from "./layouts/ScrollToTop.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
+    <ScrollToTop/>
       <App />
     </BrowserRouter>
   </StrictMode>,

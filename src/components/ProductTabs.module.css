@@ -1,0 +1,62 @@
+.card {
+  padding: 24px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.card h3 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.row dt {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 4px 8px;
+  font-size: 14px;
+  background: var(--color-footer);
+  border-radius: 4px;
+}
+
+.item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item p {
+  margin: 4px 0;
+}
+
+.item small {
+  color: var(--color-text-muted);
+}
