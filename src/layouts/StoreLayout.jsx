@@ -1,17 +1,15 @@
-import { Link, Outlet } from 'react-router'
+import { Outlet } from 'react-router'
+import StoreNavbar from './StoreNavbar'
+import StoreFooter from './StoreFooter'
 
 function StoreLayout() {
   return (
     <>
-      <header>
-        <Link to="/">Home</Link> | <Link to="/products">Products</Link> |{' '}
-        <Link to="/categories">Categories</Link> | <Link to="/cart">Cart</Link> |{' '}
-        <Link to="/login">Login</Link> | <Link to="/admin">Admin</Link>
-      </header>
-      <main>
+      <StoreNavbar />
+      <main className="container py-4">
         <Outlet />
       </main>
-      <footer>Footer</footer>
+      <StoreFooter />
     </>
   )
 }

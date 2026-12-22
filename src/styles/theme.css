@@ -22,6 +22,8 @@
   --radius-card: 12px;
 
   --font-main: "Inter", system-ui, sans-serif;
+
+  --color-footer: #d9e3f6;
 }
 
 /* 2. Give our tokens to Bootstrap */
