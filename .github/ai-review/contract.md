@@ -67,7 +67,8 @@ Independently review the submitted frontend code changes and identify potential 
 - You get the list of issues that were already created for this pull request.
 - If a finding is the same problem as one of them, put its number in `existing_issue`, even if you would word it differently now.
 - If it is a new problem, use `0`. Two different problems on the same line are two findings.
-- Do not report a problem again if its issue has `needs_verdict: false` and the code did not change.
+- `outcome: ai-dismissed` means the owner decided it is not a problem. Do not report it again.
+- `outcome: ai-fixed` means it was solved before. If the problem is back in the code, you must report it in `findings` with its number.
 
 ## Verdicts
 
