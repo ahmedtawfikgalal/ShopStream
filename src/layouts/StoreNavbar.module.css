@@ -106,3 +106,49 @@
   align-items: center;
   justify-content: center;
 }
+
+.menuBtn {
+  display: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.panel .search {
+  display: block;
+}
+
+.panel .searchInput {
+  width: 100%;
+}
+
+.panel .links {
+  flex-direction: column;
+  gap: 0;
+  margin-top: 16px;
+}
+
+.panel .link {
+  padding: 12px 0;
+  border-bottom: none;
+}
+
+.panel .active {
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .menuBtn {
+    display: flex;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .inner {
+    gap: 16px;
+  }
+}

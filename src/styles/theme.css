@@ -24,6 +24,7 @@
   --font-main: "Inter", system-ui, sans-serif;
 
   --color-footer: #d9e3f6;
+  --color-primary-active: #4f46e5;
 }
 
 /* 2. Give our tokens to Bootstrap */
