@@ -64,7 +64,7 @@
     --bs-btn-active-border-color: var(--color-success-dark);
     --bs-btn-disabled-bg: var(--color-success);
     --bs-btn-disabled-border-color: var(--color-success);
-    --bs-btn-focus-shadow-rgb: 53, 37, 205;
+    --bs-btn-focus-shadow-rgb: 	0, 108, 73;
 }
 
 .btn-danger{
@@ -89,5 +89,9 @@
     --bs-btn-disabled-bg: var(--color-mint);
     --bs-btn-disabled-border-color: var(--color-mint);
     --bs-btn-focus-shadow-rgb: 0, 113, 77;
-      --bs-btn-font-color:var(--color-mint-text);
+    --bs-btn-font-color:var(--color-mint-text);
+    --bs-btn-color: var(--color-mint-text);
+--bs-btn-hover-color: var(--color-success-dark);
+--bs-btn-active-color: var(--color-success-dark);
+--bs-btn-disabled-color: var(--color-mint-text);
 }
