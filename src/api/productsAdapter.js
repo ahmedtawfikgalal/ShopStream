@@ -1,0 +1,40 @@
+import { defaultExtras, productExtras } from '../data/staticData'
+
+export function toProduct(p) {
+  const discount = Math.round(p.discountPercentage ?? 0)
+  const salePrice = Number((p.price * (1 - discount / 100)).toFixed(2))
+
+  return {
+    id: p.id,
+    title: p.title,
+    description: p.description,
+    category: p.category,
+    brand: p.brand ?? '',
+    sku: p.sku,
+    stock: p.stock,
+    rating: p.rating,
+    price: salePrice,
+    oldPrice: discount > 0 ? p.price : null,
+    discount,
+    image: p.thumbnail,
+    images: p.images,
+    createdAt: p.meta?.createdAt,
+    weight: p.weight,
+    dimensions: p.dimensions,
+    warranty: p.warrantyInformation,
+    shipping: p.shippingInformation,
+    returns: p.returnPolicy,
+    reviews: (p.reviews ?? []).map((r) => ({
+      name: r.reviewerName,
+      rating: r.rating,
+      comment: r.comment,
+      date: r.date,
+    })),
+    ...defaultExtras,
+    ...productExtras[p.id],
+  }
+}
+
+export function toCategory(c) {
+  return { slug: c.slug, name: c.name }
+}
